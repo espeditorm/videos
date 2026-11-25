@@ -299,7 +299,64 @@ def quadro(i):
     # fade de entrada/saída
     k = min(t / 0.5, (DUR - t) / 0.6, 1)
     arr = np.asarray(fr.convert("RGB"))
+    arr = pixelar(inserto(t, arr), t)
     return arr if k >= 1 else (arr * max(k, 0)).astype(np.uint8)
+
+
+# ---------- inserto de tela real (ex.: antes/depois de uma ferramenta), no silêncio antes da fala "antes_da_linha"
+INS = EP.get("inserto")
+if INS:
+    _k = next(k for k, l in enumerate(LIN) if l["n"] == INS["antes_da_linha"])
+    INS_A, INS_B = LIN[_k - 1]["t1"] + 0.15, LIN[_k]["t0"] - 0.12
+    _shot = Image.open(INS["imagem"]).convert("RGB")
+    _sw = 1000; _sh = int(_shot.height * _sw / _shot.width)
+    INS_IM = _shot.resize((_sw, _sh), Image.LANCZOS)
+    _m = Image.new("L", INS_IM.size, 0); ImageDraw.Draw(_m).rounded_rectangle((0, 0, _sw, _sh), 28, fill=255); INS_IM.putalpha(_m)
+    def _pill(txt, sub, cor):
+        f1, f2 = F(FT["900"], 64), F(FT["700"], 30)
+        w = int(max(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(txt, font=f1), 200)) + 70
+        im = Image.new("RGBA", (w, 150)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, w - 1, 149), 30, fill=(12, 26, 38, 235), outline=cor + (255,), width=4)
+        d.text((w / 2, 44), sub, font=f2, fill=cor + (255,), anchor="mm"); d.text((w / 2, 100), txt, font=f1, fill=(255, 255, 255, 255), anchor="mm")
+        return im
+    INS_ANTES = _pill(INS["antes"], "ANTES", (255, 120, 150)); INS_DEPOIS = _pill(INS["depois"], "DEPOIS", (124, 255, 212))
+    INS_RED = F(FT["900"], 150); INS_TOP = F(FT["900"], 58)
+def _aparece(im, x):   # escala com leve "pop" + fade
+    if x <= 0: return None
+    if x >= 1: return im
+    s = 1 + 0.12 * math.sin(math.pi * x) * (1 - x) - 0.15 * (1 - x) ** 3
+    im = im.resize((max(int(im.width * s), 1), max(int(im.height * s), 1)), Image.LANCZOS)
+    a = im.getchannel("A").point(lambda v: int(v * min(x * 1.8, 1))); im.putalpha(a); return im
+def inserto(t, fundo):
+    if not INS or not (INS_A <= t < INS_B): return fundo
+    u = t - INS_A; dur = INS_B - INS_A
+    k = min(u / 0.2, (INS_B - t) / 0.2, 1)
+    bg = cv2.GaussianBlur(fundo, (0, 0), 18).astype(np.float32) * 0.35
+    fr = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
+    d = ImageDraw.Draw(fr)
+    d.text((W / 2, 300), "squoosh.app", font=INS_TOP, fill=(255, 255, 255, 255), anchor="mm", stroke_width=6, stroke_fill=(18, 14, 26, 235))
+    z = 1 + 0.04 * ease(u / dur); im = INS_IM.resize((int(INS_IM.width * z), int(INS_IM.height * z)), Image.LANCZOS)
+    fr.alpha_composite(im, (int((W - im.width) / 2), int(760 - im.height / 2)))
+    for t0, pill, cx in ((0.25, INS_ANTES, W * 0.27), (1.3, INS_DEPOIS, W * 0.73)):
+        p = _aparece(pill, (u - t0) / 0.32)
+        if p: fr.alpha_composite(p, (int(cx - p.width / 2), int(1180 - p.height / 2)))
+    x = (u - 2.1) / 0.35
+    if x > 0:
+        a = int(255 * min(x * 1.8, 1)); sc = 1 + 0.25 * max(1 - x, 0)
+        f = F(FT["900"], int(150 * sc))
+        d.text((W / 2, 1420), INS["reducao"], font=f, fill=(124, 255, 212, a), anchor="mm", stroke_width=9, stroke_fill=(18, 14, 26, a))
+    arr = np.asarray(fr.convert("RGB")).astype(np.float32)
+    return (fundo * (1 - k) + arr * k).astype(np.uint8)
+
+# ---------- pixelação do quadro inteiro a partir do fim de uma fala (ex.: "Já comprimi o seu vídeo." / "Esse.")
+PIX = EP.get("pixelar")
+PIX_T = next(l["t1"] + 0.08 for l in LIN if l["n"] == PIX["desde_linha"]) if PIX else None
+def pixelar(arr, t):
+    if PIX_T is None or t < PIX_T: return arr
+    x = min((t - PIX_T) / 0.9, 1); b = int(round(1 + 47 * ease(x) ** 1.4))
+    if b < 2: return arr
+    sm = cv2.resize(arr, (W // b, H // b), interpolation=cv2.INTER_AREA)
+    return cv2.resize(sm, (W, H), interpolation=cv2.INTER_NEAREST)
 
 yy, xx = np.mgrid[-2:3, -2:3]; STAR = np.exp(-(xx ** 2 + yy ** 2) / 1.2).astype(np.float32)
 

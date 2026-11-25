@@ -1,0 +1,152 @@
+{
+ "titulo": "Skit 04 — Site premium (imagens pesadas / Squoosh)",
+ "saida": "out/skit04_site_premium.mp4",
+ "linhas": [
+  {
+   "n": 1,
+   "quem": "dito",
+   "plano": "S1",
+   "legenda": "Dito, o cliente disse que o site demora pra abrir."
+  },
+  {
+   "n": 2,
+   "quem": "pc",
+   "plano": "S3",
+   "legenda": "Demora porque é premium.",
+   "direcao": "orgulhoso"
+  },
+  {
+   "n": 3,
+   "quem": "dito",
+   "plano": "S4",
+   "legenda": "A foto da capa tem 14 megas.",
+   "fala": "A foto da capa tem catorze megas.",
+   "direcao": "seco"
+  },
+  {
+   "n": 4,
+   "quem": "pc",
+   "plano": "S3b",
+   "legenda": "Cada mega é um detalhe."
+  },
+  {
+   "n": 5,
+   "quem": "dito",
+   "plano": "S6",
+   "legenda": "Tem um site grátis que resolve isso. Squoosh.",
+   "fala": "Tem um site grátis que resolve isso, Scush."
+  },
+  {
+   "n": 6,
+   "quem": "pc",
+   "plano": "S3c",
+   "legenda": "Squoosh?",
+   "pc_expr": "aberto",
+   "direcao": "desconfiado",
+   "fala": "Scush?"
+  },
+  {
+   "n": 7,
+   "quem": "dito",
+   "plano": "S2b",
+   "legenda": "Você arrasta a foto e ele comprime. Fica parado."
+  },
+  {
+   "n": 8,
+   "quem": "pc",
+   "plano": "S5",
+   "legenda": "Não me espreme.",
+   "pc_expr": "aberto",
+   "direcao": "assustado"
+  },
+  {
+   "n": 9,
+   "quem": "pc",
+   "plano": "S5b",
+   "legenda": "...Cadê meus detalhes?",
+   "fala": "Cadê meus detalhes?",
+   "pc_expr": "terno",
+   "direcao": "sincero",
+   "pausa_antes": 3.6
+  },
+  {
+   "n": 10,
+   "quem": "dito",
+   "plano": "S4",
+   "legenda": "Ninguém vê diferença.",
+   "direcao": "seco"
+  },
+  {
+   "n": 11,
+   "quem": "pc",
+   "plano": "S5",
+   "legenda": "Eu vejo. Eu sinto.",
+   "pc_expr": "terno",
+   "direcao": "sincero"
+  },
+  {
+   "n": 12,
+   "quem": "dito",
+   "plano": "S2",
+   "legenda": "Agora abre em um segundo.",
+   "fala": "Agora, abre em um segundo."
+  },
+  {
+   "n": 13,
+   "quem": "pc",
+   "plano": "S3",
+   "legenda": "Hm. Parece site de agência.",
+   "fala": "Hum. Parece site de agência."
+  },
+  {
+   "n": 14,
+   "quem": "dito",
+   "plano": "S4b",
+   "legenda": "Só não sobe foto de 14 megas de novo.",
+   "fala": "Só não sobe foto de catorze megas de novo.",
+   "direcao": "seco"
+  },
+  {
+   "n": 15,
+   "quem": "pc",
+   "plano": "S3c",
+   "legenda": "Tarde demais. Já comprimi o seu vídeo.",
+   "direcao": "triunfante"
+  },
+  {
+   "n": 16,
+   "quem": "dito",
+   "plano": "S2b",
+   "legenda": "Que vídeo?"
+  },
+  {
+   "n": 17,
+   "quem": "pc",
+   "plano": "S1",
+   "legenda": "Esse."
+  }
+ ],
+ "cards": [
+  {
+   "linha": 5,
+   "num": "1",
+   "titulo": "SQUOOSH.APP",
+   "sub": "grátis, comprime imagem no navegador"
+  }
+ ],
+ "inserto": {
+  "antes_da_linha": 9,
+  "imagem": "insertos/ep04_squoosh.jpg",
+  "antes": "14,0 MB",
+  "depois": "359 kB",
+  "reducao": "−97%"
+ },
+ "final": {
+  "plano": "S1",
+  "dur": 1.8
+ },
+ "pixelar": {
+  "desde_linha": 17
+ },
+ "legenda_post": "Demora pra abrir porque é premium. Só que não.\nFoto de 14 MB no site deixa tudo lento. O Squoosh, grátis e no navegador, resolve em segundos.\nQual site você abre e desiste antes de carregar?"
+}
