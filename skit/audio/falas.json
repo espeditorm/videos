@@ -1,0 +1,138 @@
+[
+ {
+  "n": 1,
+  "quem": "dito",
+  "texto": "Dito, o cliente disse que o site demora pra abrir.",
+  "ouvido": "Dito, o cliente disse que o site demora para abrir.",
+  "nota": 0.9,
+  "dur": 2.85
+ },
+ {
+  "n": 2,
+  "quem": "pc",
+  "texto": "Demora porque é premium.",
+  "ouvido": "Demora porque é premium.",
+  "nota": 1.0,
+  "dur": 1.85
+ },
+ {
+  "n": 3,
+  "quem": "dito",
+  "texto": "A foto da capa tem catorze megas.",
+  "ouvido": "A foto da capa tem 14 megas.",
+  "nota": 1.0,
+  "dur": 1.92
+ },
+ {
+  "n": 4,
+  "quem": "pc",
+  "texto": "Cada mega é um detalhe.",
+  "ouvido": "Cada mega é um detalhe.",
+  "nota": 1.0,
+  "dur": 1.81
+ },
+ {
+  "n": 5,
+  "quem": "dito",
+  "texto": "Tem um site grátis que resolve isso. Squoosh.",
+  "ouvido": "Tem um site grátis que resolve isso. Scush!",
+  "nota": 0.88,
+  "dur": 2.7
+ },
+ {
+  "n": 6,
+  "quem": "pc",
+  "texto": "Scush?",
+  "ouvido": "SCUSH!",
+  "nota": 1.0,
+  "dur": 1.2
+ },
+ {
+  "n": 7,
+  "quem": "dito",
+  "texto": "Você arrasta a foto e ele comprime. Fica parado.",
+  "ouvido": "Você arrasta a foto e ele comprime. Fica parado.",
+  "nota": 1.0,
+  "dur": 2.64
+ },
+ {
+  "n": 8,
+  "quem": "pc",
+  "texto": "Não me espreme.",
+  "ouvido": "Não me espreme!",
+  "nota": 1.0,
+  "dur": 1.0
+ },
+ {
+  "n": 9,
+  "quem": "pc",
+  "texto": "Cadê meus detalhes?",
+  "ouvido": "Cadê meus detalhes?",
+  "nota": 1.0,
+  "dur": 1.72
+ },
+ {
+  "n": 10,
+  "quem": "dito",
+  "texto": "Ninguém vê diferença.",
+  "ouvido": "Ninguém vê diferença.",
+  "nota": 1.0,
+  "dur": 1.21
+ },
+ {
+  "n": 11,
+  "quem": "pc",
+  "texto": "Eu vejo. Eu sinto.",
+  "ouvido": "Eu vejo, eu sinto.",
+  "nota": 1.0,
+  "dur": 1.65
+ },
+ {
+  "n": 12,
+  "quem": "dito",
+  "texto": "Agora, abre em um segundo.",
+  "ouvido": "Agora, abrem um segundo.",
+  "nota": 0.67,
+  "dur": 1.72
+ },
+ {
+  "n": 13,
+  "quem": "pc",
+  "texto": "Hum. Parece site de agência.",
+  "ouvido": "Parece site de agência.",
+  "nota": 0.89,
+  "dur": 1.86
+ },
+ {
+  "n": 14,
+  "quem": "dito",
+  "texto": "Só não sobe foto de catorze megas de novo.",
+  "ouvido": "Só não sobe foto de 14 megas de novo?",
+  "nota": 1.0,
+  "dur": 2.35
+ },
+ {
+  "n": 15,
+  "quem": "pc",
+  "texto": "Tarde demais. Já comprimi o seu vídeo.",
+  "ouvido": "Tarde demais, já comprimi o seu vídeo!",
+  "nota": 1.0,
+  "dur": 2.36
+ },
+ {
+  "n": 16,
+  "quem": "dito",
+  "texto": "Que vídeo?",
+  "ouvido": "Que vídeo!",
+  "nota": 1.0,
+  "dur": 0.7
+ },
+ {
+  "n": 17,
+  "quem": "pc",
+  "texto": "Esse.",
+  "ouvido": "esse",
+  "nota": 1.0,
+  "dur": 1.13
+ }
+]
