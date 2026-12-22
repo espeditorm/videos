@@ -1,0 +1,135 @@
+{
+ "titulo": "Skit 06 — Fonte confiável (IA inventa citação / Google Acadêmico)",
+ "saida": "out/skit06_fonte_confiavel.mp4",
+ "intro": 0.3,
+ "outro": 1.2,
+ "legenda_frase": true,
+ "linhas": [
+  {
+   "n": 1,
+   "quem": "pc",
+   "plano": "S3",
+   "legenda": "Segundo um estudo de Harvard, eu sou genial.",
+   "fala": "Segundo um estudo de Harvard, eu sou genial.",
+   "direcao": "orgulhoso"
+  },
+  {
+   "n": 2,
+   "quem": "dito",
+   "plano": "S4",
+   "legenda": "Manda o link do estudo.",
+   "direcao": "seco"
+  },
+  {
+   "n": 3,
+   "quem": "pc",
+   "plano": "S3b",
+   "legenda": "Tô escrevendo ele agora."
+  },
+  {
+   "n": 4,
+   "quem": "dito",
+   "plano": "S2b",
+   "legenda": "Você tá inventando a fonte.",
+   "direcao": "seco",
+   "fala": "Você tá inventando a fonte!"
+  },
+  {
+   "n": 5,
+   "quem": "pc",
+   "plano": "S3",
+   "legenda": "Tem até DOI. Olha que número bonito.",
+   "fala": "Tem até dê ó í. Olha que número bonito.",
+   "direcao": "orgulhoso"
+  },
+  {
+   "n": 6,
+   "quem": "dito",
+   "plano": "S6",
+   "legenda": "Nenhum resultado.",
+   "direcao": "seco",
+   "pausa_antes": 2.5
+  },
+  {
+   "n": 7,
+   "quem": "pc",
+   "plano": "S3c",
+   "legenda": "Harvard é muito exclusivo, Dito.",
+   "fala": "Harvard é muito exclusivo, Dito."
+  },
+  {
+   "n": 8,
+   "quem": "dito",
+   "plano": "S4b",
+   "legenda": "Em 2023, advogados foram multados em cinco mil dólares por citar casos que o ChatGPT inventou.",
+   "fala": "Em dois mil e vinte e três, advogados foram multados em cinco mil dólares por citar casos que o Chat Gê Pê Tê inventou.",
+   "direcao": "seco",
+   "blocos": [
+    5,
+    4,
+    7
+   ]
+  },
+  {
+   "n": 9,
+   "quem": "pc",
+   "plano": "S5b",
+   "legenda": "...Era meu primo.",
+   "fala": "Era meu primo.",
+   "pc_expr": "terno",
+   "pausa_antes": 0.9
+  },
+  {
+   "n": 10,
+   "quem": "dito",
+   "plano": "S4",
+   "legenda": "Pede a fonte, abre o link e lê.",
+   "direcao": "seco"
+  },
+  {
+   "n": 11,
+   "quem": "pc",
+   "plano": "S3",
+   "legenda": "Segundo um estudo meu, Harvard concorda comigo.",
+   "fala": "Segundo um estudo meu, Harvard concorda comigo.",
+   "direcao": "orgulhoso"
+  }
+ ],
+ "cards": [
+  {
+   "linha": 6,
+   "num": "1",
+   "titulo": "GOOGLE ACADÊMICO",
+   "sub": "grátis: confere se o artigo existe"
+  }
+ ],
+ "final": {
+  "plano": "S1",
+  "dur": 1.6
+ },
+ "legenda_post": "A IA inventa estudo, autor e até DOI com cara de real. Em 2023, advogados de Nova York foram multados em US$ 5 mil por citar casos que o ChatGPT inventou.\nPeça a fonte, abra o link e procure o título no Google Acadêmico.\nVocê já conferiu uma fonte que a IA te deu?",
+ "gancho": {
+  "imagem": "insertos/ep06_artigo.png",
+  "ate_linha": 1,
+  "largura": 520,
+  "y": 1326
+ },
+ "inserto": {
+  "antes_da_linha": 6,
+  "titulo": "Google Acadêmico",
+  "quadros": "insertos/ep06_scholar",
+  "corte": [
+   260,
+   0,
+   1265,
+   360
+  ],
+  "troca": 30,
+  "corte_seco": true,
+  "pill_sub": "BUSCA REAL",
+  "rotulos": [
+   "BUSCANDO O ESTUDO",
+   "ZERO ARTIGOS"
+  ]
+ }
+}

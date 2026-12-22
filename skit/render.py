@@ -21,7 +21,8 @@ CAM = {
  "S6": (472, 840, 1.00, 1.04),
 }
 # ---------- segmentos de plano (corte 0,12 s antes da fala)
-segs = [("S7in", 0.0)]
+GANCHO_ON = LIN[0]["t0"] < 0.8   # fala 1 já no começo: sem plano de abertura, entra direto no plano da fala
+segs = [(LIN[0]["shot"], 0.0)] if GANCHO_ON else [("S7in", 0.0)]
 for l in LIN:
     t = max(l["t0"] - 0.12, 0.01)
     if l["shot"] != segs[-1][0]: segs.append((l["shot"], t))
@@ -186,14 +187,53 @@ def blocos(pal):
         if len(cur) == 1 and out and len(out[-1]) < 4: out[-1] += cur
         else: out.append(cur)
     return out
+FRASE = EP.get("legenda_frase", False)   # legenda por frase inteira, até 2 linhas, dentro da área segura do Reels
+def blocos_frase(pal):
+    out, cur = [], []
+    for p in pal:
+        cur.append(p)
+        if p["w"][-1] in ".?!" or (p["w"][-1] == "," and len(cur) >= 3) or len(cur) == 7: out.append(cur); cur = []
+    if cur: out.append(cur)
+    return out
 CHUNKS = []
 for l in LIN:
-    bs = blocos(l["palavras"])
+    _bl = next((e.get("blocos") for e in EP["linhas"] if e["n"] == l["n"]), None)
+    if _bl:   # quebra manual da legenda (nº de palavras por bloco)
+        _p, bs = l["palavras"], []
+        for nb in _bl: bs.append(_p[:nb]); _p = _p[nb:]
+        if _p: bs.append(_p)
+    else: bs = blocos_frase(l["palavras"]) if FRASE else blocos(l["palavras"])
     for i, b in enumerate(bs):
         fim = bs[i + 1][0]["t0"] if i + 1 < len(bs) else l["t1"] + 0.25
         CHUNKS.append((b[0]["t0"] - 0.04, fim, b, l["quem"]))
 
+SX0, SX1 = 80, 940   # área segura horizontal (lateral direita coberta pelos botões do Reels)
+def _linhas(draw, ws, fnt):
+    out, cur = [], []
+    for p in ws:
+        tst = cur + [p]
+        if cur and draw.textlength(" ".join(x["w"] for x in tst), font=fnt) > SX1 - SX0: out.append(cur); cur = [p]
+        else: cur = tst
+    out.append(cur); return out
+def legenda_frase(draw, t, y):
+    for (a, b, ws, q) in CHUNKS:
+        if a <= t < b:
+            fnt = CAP; ls = _linhas(draw, ws, fnt); sz = 74
+            while (len(ls) > 2 or max(draw.textlength(" ".join(x["w"] for x in L), font=fnt) for L in ls) > SX1 - SX0) and sz > 40:
+                sz -= 4; fnt = F(FT["900"], sz); ls = _linhas(draw, ws, fnt)
+            for li, L in enumerate(ls):
+                txt = " ".join(p["w"] for p in L); x = (SX0 + SX1) / 2 - draw.textlength(txt, font=fnt) / 2
+                for p in L:
+                    pw = draw.textlength(p["w"] + " ", font=fnt)
+                    if p["t0"] - 0.04 <= t:
+                        k = min((t - p["t0"] + 0.04) / 0.10, 1)
+                        cor = COR[q] if p["t0"] - 0.04 <= t < p["t1"] + 0.05 else (255, 255, 255)
+                        draw.text((x, y + li * sz * 1.18 + (1 - k) * 10), p["w"], font=fnt, fill=cor + (int(255 * k),), stroke_width=7, stroke_fill=(18, 14, 26, int(235 * k)))
+                    x += pw
+            return
+
 def legenda(draw, t, y):
+    if FRASE: return legenda_frase(draw, t, y)
     for (a, b, ws, q) in CHUNKS:
         if a <= t < b:
             vis = [p for p in ws if p["t0"] - 0.04 <= t]
@@ -217,7 +257,7 @@ CARDS = [(c["linha"], c["num"], c["titulo"], c["sub"]) for c in EP.get("cards", 
 def card_img(num, tit, sub):
     w, h = 860, 150; im = Image.new("RGBA", (w + 40, h + 40)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((20, 26, 20 + w, 26 + h), 34, fill=(0, 0, 0, 90))
-    d.rounded_rectangle((20, 20, 20 + w, 20 + h), 34, fill=(12, 26, 38, 225), outline=(124, 255, 212, 255), width=4)
+    d.rounded_rectangle((20, 20, 20 + w, 20 + h), 34, fill=(12, 26, 38, 235), outline=(124, 255, 212, 255), width=4)
     d.ellipse((48, 45, 148, 145), fill=(124, 255, 212, 255))
     fn = F(FT["900"], 58); d.text((98, 95), num, font=fn, fill=(12, 26, 38, 255), anchor="mm")
     d.text((176, 58), tit, font=F(FT["900"], 50), fill=(255, 255, 255, 255))
@@ -236,8 +276,8 @@ def cards(frame_rgba, t, seg_key):
         if x < 1:
             im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
             a = im.getchannel("A").point(lambda v: int(v * min(x * 1.8, 1))); im.putalpha(a)
-        y = 170 + i * 175 + (CARD_IM[i].height - im.height) / 2
-        frame_rgba.alpha_composite(im, (int((W - im.width) / 2), int(y)))
+        y = 280 + i * 175 + (CARD_IM[i].height - im.height) / 2
+        frame_rgba.alpha_composite(im, (int((SX0 + SX1) / 2 - 20 - im.width / 2), int(y)))
 
 VIG = None
 def vinheta():
@@ -297,9 +337,10 @@ def quadro(i):
     legenda(ImageDraw.Draw(ov), t, CFG[S]["caption_y"] if S != "S6" else 760)
     fr.alpha_composite(ov)
     # fade de entrada/saída
-    k = min(t / 0.5, (DUR - t) / 0.6, 1)
+    k = min(1 if GANCHO_ON else t / 0.5, (DUR - t) / 0.6, 1)
+    gancho(fr, t)
     arr = np.asarray(fr.convert("RGB"))
-    arr = pixelar(inserto(t, arr), t)
+    arr = daltonizar(pixelar(inserto(t, arr), t), t)
     return arr if k >= 1 else (arr * max(k, 0)).astype(np.uint8)
 
 
@@ -307,11 +348,19 @@ def quadro(i):
 INS = EP.get("inserto")
 if INS:
     _k = next(k for k, l in enumerate(LIN) if l["n"] == INS["antes_da_linha"])
-    INS_A, INS_B = LIN[_k - 1]["t1"] + 0.15, LIN[_k]["t0"] - 0.12
-    _shot = Image.open(INS["imagem"]).convert("RGB")
-    _sw = 1000; _sh = int(_shot.height * _sw / _shot.width)
-    INS_IM = _shot.resize((_sw, _sh), Image.LANCZOS)
-    _m = Image.new("L", INS_IM.size, 0); ImageDraw.Draw(_m).rounded_rectangle((0, 0, _sw, _sh), 28, fill=255); INS_IM.putalpha(_m)
+    INS_A, INS_B = LIN[_k - 1]["t1"] + (0.4 if INS.get("corte_seco") else 0.15), LIN[_k]["t0"] - 0.12   # corte seco: espera a legenda anterior sumir
+    def _cartao(im):
+        im = im.convert("RGB")
+        if INS.get("corte"): im = im.crop(tuple(INS["corte"]))
+        sw = 1000 if INS_VID_MODO is None else 860; sh = int(im.height * sw / im.width); im = im.resize((sw, sh), Image.LANCZOS)
+        m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sw, sh), 28, fill=255); im.putalpha(m); return im
+    INS_VID_MODO = INS.get("quadros")
+    if INS.get("quadros"):   # gravação real da tela, quadro a quadro (30 fps)
+        import glob as _g
+        INS_VID = [_cartao(Image.open(f)) for f in sorted(_g.glob(INS["quadros"] + "/*.jpg"))]
+        INS_IM = INS_VID[0]
+    else:
+        INS_VID = None; INS_IM = _cartao(Image.open(INS["imagem"]))
     def _pill(txt, sub, cor):
         f1, f2 = F(FT["900"], 64), F(FT["700"], 30)
         w = int(max(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(txt, font=f1), 200)) + 70
@@ -319,7 +368,8 @@ if INS:
         d.rounded_rectangle((0, 0, w - 1, 149), 30, fill=(12, 26, 38, 235), outline=cor + (255,), width=4)
         d.text((w / 2, 44), sub, font=f2, fill=cor + (255,), anchor="mm"); d.text((w / 2, 100), txt, font=f1, fill=(255, 255, 255, 255), anchor="mm")
         return im
-    INS_ANTES = _pill(INS["antes"], "ANTES", (255, 120, 150)); INS_DEPOIS = _pill(INS["depois"], "DEPOIS", (124, 255, 212))
+    if INS_VID is None: INS_ANTES = _pill(INS["antes"], "ANTES", (255, 120, 150)); INS_DEPOIS = _pill(INS["depois"], "DEPOIS", (124, 255, 212))
+    else: INS_ROT = [_pill(r, INS.get("pill_sub", "COBLIS"), c) for r, c in zip(INS["rotulos"], ((124, 255, 212), (255, 196, 120)))]
     INS_RED = F(FT["900"], 150); INS_TOP = F(FT["900"], 58)
 def _aparece(im, x):   # escala com leve "pop" + fade
     if x <= 0: return None
@@ -330,11 +380,12 @@ def _aparece(im, x):   # escala com leve "pop" + fade
 def inserto(t, fundo):
     if not INS or not (INS_A <= t < INS_B): return fundo
     u = t - INS_A; dur = INS_B - INS_A
-    k = min(u / 0.2, (INS_B - t) / 0.2, 1)
+    k = min((INS_B - t) / 0.2, 1) if INS.get("corte_seco") else min(u / 0.2, (INS_B - t) / 0.2, 1)
     bg = cv2.GaussianBlur(fundo, (0, 0), 18).astype(np.float32) * 0.35
     fr = Image.fromarray(bg.clip(0, 255).astype(np.uint8)).convert("RGBA")
     d = ImageDraw.Draw(fr)
-    d.text((W / 2, 300), "squoosh.app", font=INS_TOP, fill=(255, 255, 255, 255), anchor="mm", stroke_width=6, stroke_fill=(18, 14, 26, 235))
+    if INS_VID is not None: return _inserto_video(t, u, dur, k, fundo, fr, d)
+    d.text((W / 2, 300), INS.get("titulo", "squoosh.app"), font=INS_TOP, fill=(255, 255, 255, 255), anchor="mm", stroke_width=6, stroke_fill=(18, 14, 26, 235))
     z = 1 + 0.04 * ease(u / dur); im = INS_IM.resize((int(INS_IM.width * z), int(INS_IM.height * z)), Image.LANCZOS)
     fr.alpha_composite(im, (int((W - im.width) / 2), int(760 - im.height / 2)))
     for t0, pill, cx in ((0.25, INS_ANTES, W * 0.27), (1.3, INS_DEPOIS, W * 0.73)):
@@ -347,6 +398,46 @@ def inserto(t, fundo):
         d.text((W / 2, 1420), INS["reducao"], font=f, fill=(124, 255, 212, a), anchor="mm", stroke_width=9, stroke_fill=(18, 14, 26, a))
     arr = np.asarray(fr.convert("RGB")).astype(np.float32)
     return (fundo * (1 - k) + arr * k).astype(np.uint8)
+
+def _inserto_video(t, u, dur, k, fundo, fr, d):
+    XC = (W - 140) / 2   # centro da área segura do Reels (lateral direita coberta pelos botões)
+    d.text((XC, 310), INS.get("titulo", ""), font=INS_TOP, fill=(255, 255, 255, 255), anchor="mm", stroke_width=6, stroke_fill=(18, 14, 26, 235))
+    i = min(int(u * FPS), len(INS_VID) - 1); im = INS_VID[i]
+    z = 1 + 0.03 * ease(u / dur); im = im.resize((int(im.width * z), int(im.height * z)), Image.LANCZOS)
+    fr.alpha_composite(im, (int(XC - im.width / 2), int(770 - im.height / 2)))
+    tt = INS["troca"] / FPS   # momento em que a ferramenta troca pro modo daltônico
+    p = INS_ROT[0] if u < tt else _aparece(INS_ROT[1], (u - tt) / 0.32)
+    if p: fr.alpha_composite(p, (int(XC - p.width / 2), int(1300 - p.height / 2)))
+    arr = np.asarray(fr.convert("RGB")).astype(np.float32)
+    return (fundo * (1 - k) + arr * k).astype(np.uint8)
+
+# ---------- gancho: imagem do assunto na tela desde o 1º quadro até o fim da fala "ate_linha"
+GAN = EP.get("gancho")
+if GAN:
+    _g = Image.open(GAN["imagem"]).convert("RGB"); _gw = GAN.get("largura", 590); _g = _g.resize((_gw, int(_g.height * _gw / _g.width)), Image.LANCZOS)
+    _m = Image.new("L", _g.size, 0); ImageDraw.Draw(_m).rounded_rectangle((0, 0, *_g.size), 30, fill=255); _g.putalpha(_m)
+    GAN_IM = Image.new("RGBA", (_g.width + 40, _g.height + 40)); GAN_IM.alpha_composite(Image.new("RGBA", _g.size, (0, 0, 0, 110)), (20, 30))
+    from PIL import ImageFilter; GAN_IM = GAN_IM.filter(ImageFilter.GaussianBlur(12)); GAN_IM.alpha_composite(_g, (20, 20))
+    GAN_T = next(l["t1"] - 0.25 for l in LIN if l["n"] == GAN["ate_linha"])
+def gancho(fr, t):
+    if not GAN or t >= GAN_T + 0.3: return
+    a = min(max((GAN_T + 0.3 - t) / 0.3, 0), 1)
+    im = GAN_IM
+    if a < 1:
+        s = 0.9 + 0.1 * a; im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+        im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
+    fr.alpha_composite(im, (int((W - 140) / 2 - im.width / 2), int(GAN.get("y", 1352) - im.height / 2)))
+
+# ---------- filtro de daltonismo (deuteranopia, Machado 2009) no quadro inteiro depois de uma fala
+DAL = EP.get("daltonizar")
+DAL_T = next(l["t1"] + 0.15 for l in LIN if l["n"] == DAL["desde_linha"]) if DAL else None
+_MD = np.array([[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]], np.float32)
+_LUT_IN = ((np.arange(256) / 255.0) ** 2.2).astype(np.float32)
+def daltonizar(arr, t):
+    if DAL_T is None or t < DAL_T: return arr
+    x = ease((t - DAL_T) / 0.6)
+    lin = _LUT_IN[arr]; d = np.clip(lin @ _MD.T, 0, 1) ** (1 / 2.2) * 255
+    return (arr * (1 - x) + d * x).clip(0, 255).astype(np.uint8)
 
 # ---------- pixelação do quadro inteiro a partir do fim de uma fala (ex.: "Já comprimi o seu vídeo." / "Esse.")
 PIX = EP.get("pixelar")

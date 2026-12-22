@@ -7,19 +7,20 @@ SR = 48000
 INTRO, OUTRO = 1.5, 1.9
 import os, json as _json
 EP = _json.load(open(os.environ.get("EPISODIO", "episodio.json")))   # roteiro do episódio
+INTRO = EP.get("intro", INTRO); OUTRO = EP.get("outro", OUTRO)   # episódio com gancho na tela começa a falar quase no 1º quadro
 ROTEIRO = [(l["plano"], l["legenda"]) for l in EP["linhas"]]
 # pausas curtas entre falas (método do Notion: tira o silêncio de cada fala e junta com respiros curtos)
 MESMO, TROCA = 0.18, 0.28          # mesma pessoa continua / outra pessoa responde
 PAUSA = {l["n"]: l["pausa_antes"] for l in EP["linhas"] if "pausa_antes" in l}   # respiros especiais antes da fala n
 
-def limpar(a, sr, lead=0.05, tail=0.08, max_pausa=0.28):
+def limpar(a, sr, lead=0.12, tail=0.15, max_pausa=0.28, th=0.025):   # folga maior: não come consoante fraca no começo/fim
     """Corta silêncio do começo/fim (pelo volume) e encurta pausas internas longas."""
     hop = int(sr * 0.01); e = np.array([np.sqrt(np.mean(a[i:i + hop] ** 2)) for i in range(0, len(a) - hop, hop)])
-    on = np.where(e > e.max() * 0.06)[0]
+    on = np.where(e > e.max() * th)[0]
     if not len(on): return a
     a = a[max(on[0] * hop - int(lead * sr), 0): min((on[-1] + 1) * hop + int(tail * sr), len(a))]
     e = e[max(on[0] - int(lead * 100), 0): on[-1] + 1 + int(tail * 100)]
-    quiet = e < e.max() * 0.06; out, i = [], 0
+    quiet = e < e.max() * th; out, i = [], 0
     while i < len(quiet):
         j = i
         while j < len(quiet) and quiet[j] == quiet[i]: j += 1
@@ -28,7 +29,8 @@ def limpar(a, sr, lead=0.05, tail=0.08, max_pausa=0.28):
             k = int(max_pausa * sr / 2); seg = np.concatenate([seg[:k], seg[-k:]])
         out.append(seg); i = j
     out.append(a[len(quiet) * hop:])
-    return np.concatenate(out)
+    a = np.concatenate(out); f = int(0.01 * sr); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f)   # fade curto, sem estalo
+    return a
 falas = json.load(open("audio/falas.json"))
 w = WhisperModel("small", device="cpu", compute_type="int8")
 norm = lambda s: re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFD", s.lower()).encode("ascii", "ignore").decode())
@@ -64,8 +66,23 @@ for f, (shot, legenda) in zip(falas, ROTEIRO):
     disp = legenda.split()
     if ww and len(ww) == len(disp):
         tempos = [(t0 + s, t0 + e) for _, s, e in ww]
+    elif ww:  # contagem diferente (ex.: "2023" x "dois mil..."): alinha as palavras iguais e reparte só os trechos diferentes
+        import difflib
+        sm = difflib.SequenceMatcher(None, [norm(d) for d in disp], [norm(x[0]) for x in ww], autojunk=False)
+        tt = [None] * len(disp)
+        for op, i1, i2, j1, j2 in sm.get_opcodes():
+            if op == "equal":
+                for k in range(i2 - i1): tt[i1 + k] = (ww[j1 + k][1], ww[j1 + k][2])
+            else:
+                s0 = ww[j1][1] if j1 < len(ww) else (ww[-1][2])
+                s1 = ww[j2 - 1][2] if j2 > j1 else s0
+                if j2 == j1:   # palavra da legenda sem par na fala: encosta no vizinho
+                    s0 = ww[j1 - 1][2] if j1 else ww[0][1]; s1 = ww[j1][1] if j1 < len(ww) else ww[-1][2]
+                L = np.cumsum([0] + [len(norm(d)) + 2 for d in disp[i1:i2]]); L = L / L[-1]
+                for k in range(i2 - i1): tt[i1 + k] = (s0 + (s1 - s0) * L[k], s0 + (s1 - s0) * L[k + 1])
+        tempos = [(t0 + x, t0 + y) for x, y in tt]
     else:  # distribui pelo tamanho das palavras entre o início e o fim da fala
-        s0, s1 = (ww[0][1], ww[-1][2]) if ww else (0.0, len(a) / SR)
+        s0, s1 = 0.0, len(a) / SR
         L = np.cumsum([0] + [len(norm(d)) + 2 for d in disp]); L = L / L[-1]
         tempos = [(t0 + s0 + (s1 - s0) * L[i], t0 + s0 + (s1 - s0) * L[i + 1]) for i in range(len(disp))]
     linhas.append({"n": n, "quem": quem, "shot": shot, "texto": legenda, "t0": round(t0, 3), "t1": round(t1, 3),

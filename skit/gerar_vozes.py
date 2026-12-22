@@ -39,7 +39,7 @@ log("modelo ok")
 
 def trim(a, th=0.01):
     i = np.where(np.abs(a) > th)[0]
-    return a[max(i[0] - int(0.03 * sr), 0): i[-1] + int(0.08 * sr)] if len(i) else a
+    return a[max(i[0] - int(0.10 * sr), 0): i[-1] + int(0.20 * sr)] if len(i) else a
 
 import sys, os
 SEMENTE = int(os.environ.get("SEMENTE", 0))   # mude pra tirar outras tentativas

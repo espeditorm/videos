@@ -1,0 +1,34 @@
+{
+ "titulo": "Skit 05 — Dashboard daltônico (verde x vermelho / Coblis) — PRÉVIA",
+ "saida": "out/skit05_daltonico_previa.mp4",
+ "intro": 0.3,
+ "outro": 1.2,
+ "legenda_frase": true,
+ "linhas": [
+  {"n": 1, "quem": "pc", "plano": "S3", "legenda": "Fiz o dashboard numa tarde. Verde é lucro, vermelho é prejuízo.", "fala": "Fiz o déshbord numa tarde. Verde é lucro, vermelho é prejuízo.", "direcao": "orgulhoso"},
+  {"n": 2, "quem": "dito", "plano": "S6", "legenda": "Joga no Coblis. É grátis.", "fala": "Joga no Cóblis. É grátis.", "direcao": "seco"},
+  {"n": 3, "quem": "pc", "plano": "S3c", "legenda": "Cadê meu lucro?", "pc_expr": "aberto", "direcao": "assustado", "pausa_antes": 2.7},
+  {"n": 4, "quem": "dito", "plano": "S4", "legenda": "Um em cada doze homens vê assim.", "direcao": "seco"},
+  {"n": 5, "quem": "pc", "plano": "S3b", "legenda": "Então coloco mais verde.", "fala": "Então, coloco mais verde."},
+  {"n": 6, "quem": "dito", "plano": "S2b", "legenda": "Coloca um sinal. Mais e menos."},
+  {"n": 7, "quem": "pc", "plano": "S3", "legenda": "Sinal é coisa de site barato.", "direcao": "orgulhoso"},
+  {"n": 8, "quem": "dito", "plano": "S4b", "legenda": "Teu investidor é daltônico.", "fala": "Teu investidor é dautônico.", "direcao": "seco"},
+  {"n": 9, "quem": "pc", "plano": "S5b", "legenda": "...Ele tá lucrando ou não?", "fala": "Ele tá lucrando ou não?", "pc_expr": "terno", "pausa_antes": 0.9}
+ ],
+ "cards": [
+  {"linha": 2, "num": "1", "titulo": "COBLIS", "sub": "grátis: simula daltonismo na sua tela"}
+ ],
+ "gancho": {"imagem": "insertos/ep05_dashboard.png", "ate_linha": 1},
+ "inserto": {
+  "antes_da_linha": 3,
+  "titulo": "Coblis",
+  "quadros": "insertos/ep05_coblis",
+  "corte": [8, 0, 786, 714],
+  "troca": 29,
+  "corte_seco": true,
+  "rotulos": ["VISÃO NORMAL", "DEUTERANOPIA"]
+ },
+ "final": {"plano": "S1", "dur": 1.6},
+ "daltonizar": {"desde_linha": 9},
+ "legenda_post": "Verde é lucro, vermelho é prejuízo. Para 1 em cada 12 homens, é tudo marrom.\nO Coblis, grátis, mostra seu dashboard como um daltônico vê. Ponha sinal de + e − ou ícone, não só cor.\nSeu dashboard passa nesse teste?"
+}
